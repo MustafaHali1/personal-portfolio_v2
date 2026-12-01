@@ -21,22 +21,71 @@ export const Hero: React.FC<HeroProps> = ({
 }) => {
   const ilkIsim = (profil.isim || 'Mustafa').trim().split(/\s+/)[0] || 'Mustafa';
   const anaCumle = profil.heroBaslik1 || `Merhaba, ben ${ilkIsim}.`;
+  const binaryAI = '01000001 01001001'; // 8-bit ASCII: "AI"
 
-  const binaryIsim = React.useMemo(() => {
-    const bytes = new TextEncoder().encode(ilkIsim);
-    return Array.from(bytes)
-      .map((b) => b.toString(2).padStart(8, '0'))
-      .join(' ');
-  }, [ilkIsim]);
+  const cumleRef = React.useRef<HTMLSpanElement>(null);
+  const binaryRef = React.useRef<HTMLSpanElement>(null);
+  const beamRef = React.useRef<HTMLSpanElement>(null);
+  const modRef = React.useRef<'cumle' | 'binary'>('cumle');
+  const animRef = React.useRef<number | null>(null);
+  const sweepingRef = React.useRef(false);
 
-  const [binaryModu, setBinaryModu] = React.useState(false);
+  const baslatGecis = React.useCallback((hedef: 'cumle' | 'binary') => {
+    if (sweepingRef.current || modRef.current === hedef) return;
+    sweepingRef.current = true;
+    const baslangic = performance.now();
+    const sure = 850; // ms
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const adim = (simdi: number) => {
+      const gecen = simdi - baslangic;
+      const oran = Math.min(1, gecen / sure);
+      const p = easeInOutCubic(oran) * 100;
+
+      if (cumleRef.current && binaryRef.current && beamRef.current) {
+        if (hedef === 'binary') {
+          // Soldan sağa: cümle soldan silinir, AI binary soldan belirir
+          cumleRef.current.style.clipPath = `inset(-15% 0% -15% ${p}%)`;
+          binaryRef.current.style.clipPath = `inset(-15% ${100 - p}% -15% 0%)`;
+        } else {
+          // Soldan sağa dönüş: AI binary soldan silinir, cümle soldan belirir
+          binaryRef.current.style.clipPath = `inset(-15% 0% -15% ${p}%)`;
+          cumleRef.current.style.clipPath = `inset(-15% ${100 - p}% -15% 0%)`;
+        }
+        beamRef.current.style.left = `${p}%`;
+        beamRef.current.style.opacity = oran > 0.02 && oran < 0.98 ? '1' : '0';
+      }
+
+      if (oran < 1) {
+        animRef.current = requestAnimationFrame(adim);
+      } else {
+        modRef.current = hedef;
+        sweepingRef.current = false;
+        if (beamRef.current) beamRef.current.style.opacity = '0';
+      }
+    };
+
+    animRef.current = requestAnimationFrame(adim);
+  }, []);
 
   React.useEffect(() => {
-    const timer = setInterval(() => {
-      setBinaryModu((prev) => !prev);
-    }, 3200);
-    return () => clearInterval(timer);
-  }, []);
+    // İlk durum: cümle tam görünür, binary gizli
+    if (cumleRef.current) cumleRef.current.style.clipPath = 'inset(-15% 0% -15% 0%)';
+    if (binaryRef.current) binaryRef.current.style.clipPath = 'inset(-15% 100% -15% 0%)';
+    if (beamRef.current) beamRef.current.style.opacity = '0';
+
+    const interval = setInterval(() => {
+      const yeniHedef = modRef.current === 'cumle' ? 'binary' : 'cumle';
+      baslatGecis(yeniHedef);
+    }, 3600);
+
+    return () => {
+      clearInterval(interval);
+      if (animRef.current) cancelAnimationFrame(animRef.current);
+    };
+  }, [baslatGecis]);
 
   const getSutunIkon = (ikonAdi: string) => {
     switch (ikonAdi) {
@@ -59,34 +108,40 @@ export const Hero: React.FC<HeroProps> = ({
 
         {/* Main Headline */}
         <div className="max-w-3xl space-y-4">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.15]">
+          <h1 className="max-[360px]:text-[22px] text-[26px] sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.15] max-w-full overflow-hidden">
             <span
-              onClick={() => setBinaryModu((prev) => !prev)}
-              title={binaryModu ? anaCumle : `${ilkIsim} (8-bit Binary)`}
-              className="relative inline-block max-w-full align-bottom cursor-pointer select-none"
+              onClick={() => baslatGecis(modRef.current === 'cumle' ? 'binary' : 'cumle')}
+              title="AI (01000001 01001001) ⇄ Merhaba"
+              className="relative inline-grid items-center max-w-full align-bottom cursor-pointer select-none"
             >
               <span
-                className={`block transition-all duration-500 ease-in-out ${
-                  binaryModu
-                    ? 'opacity-0 blur-[4px] -translate-y-1 pointer-events-none'
-                    : 'opacity-100 blur-0 translate-y-0'
-                }`}
+                ref={cumleRef}
+                className="[grid-area:1/1] whitespace-nowrap"
+                style={{ clipPath: 'inset(-15% 0% -15% 0%)' }}
               >
                 {anaCumle}
               </span>
               <span
-                aria-hidden={!binaryModu}
-                style={{ color: ikincilRenk }}
-                className={`absolute inset-0 flex items-center font-mono font-semibold text-[10px] sm:text-[11px] lg:text-[12.5px] leading-snug tracking-normal transition-all duration-500 ease-in-out ${
-                  binaryModu
-                    ? 'opacity-100 blur-0 translate-y-0'
-                    : 'opacity-0 blur-[4px] translate-y-1 pointer-events-none'
-                }`}
+                ref={binaryRef}
+                style={{
+                  color: ikincilRenk,
+                  clipPath: 'inset(-15% 100% -15% 0%)'
+                }}
+                className="[grid-area:1/1] font-mono font-extrabold max-[360px]:text-[19px] text-[22px] sm:text-[32px] lg:text-[43px] tracking-tight whitespace-nowrap drop-shadow-[0_0_12px_rgba(6,182,212,0.35)]"
               >
-                <span className="drop-shadow-[0_0_8px_rgba(6,182,212,0.4)]">
-                  {binaryIsim}
-                </span>
+                {binaryAI}
               </span>
+              <span
+                ref={beamRef}
+                aria-hidden="true"
+                style={{
+                  left: '0%',
+                  opacity: 0,
+                  backgroundColor: ikincilRenk,
+                  boxShadow: `0 0 14px 2px ${ikincilRenk}`
+                }}
+                className="pointer-events-none absolute top-[8%] bottom-[8%] w-[2.5px] sm:w-[3px] rounded-full z-10"
+              />
             </span>
             <br />
             <span
