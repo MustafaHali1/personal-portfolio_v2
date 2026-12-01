@@ -9,6 +9,9 @@ export interface ProfilVerisi {
   unvan: string;
   universite: string;
   biyografi: string;
+  heroBaslik1?: string;
+  heroVurgu?: string;
+  heroBaslik2?: string;
   avatarUrl: string;
   eposta: string;
   lokasyon: string;
@@ -56,10 +59,19 @@ export interface TelefonUygulamasi {
   baglantiMetni?: string;
 }
 
+export interface BolumGorunurluk {
+  sutunlar: boolean;
+  simulator: boolean;
+  projeler: boolean;
+  suAn: boolean;
+}
+
 export interface TemaAyarlari {
   vurguRengi: string; // hex
   ikincilRenk: string;
+  arkaPlanRengi?: string;
   koyuMod: boolean;
+  gorunurluk?: BolumGorunurluk;
 }
 
 export interface PortfolyoVerisi {

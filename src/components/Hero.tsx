@@ -6,9 +6,19 @@ interface HeroProps {
   profil: ProfilVerisi;
   sutunlar: SutunBecerisi[];
   now: NowStatus;
+  sutunlariGoster?: boolean;
+  vurguRengi?: string;
+  ikincilRenk?: string;
 }
 
-export const Hero: React.FC<HeroProps> = ({ profil, sutunlar, now }) => {
+export const Hero: React.FC<HeroProps> = ({
+  profil,
+  sutunlar,
+  now,
+  sutunlariGoster = true,
+  vurguRengi = '#6366f1',
+  ikincilRenk = '#06b6d4'
+}) => {
   const getSutunIkon = (ikonAdi: string) => {
     switch (ikonAdi) {
       case 'Terminal': return <Terminal className="w-5 h-5 text-cyan-400" />;
@@ -31,11 +41,14 @@ export const Hero: React.FC<HeroProps> = ({ profil, sutunlar, now }) => {
         {/* Main Headline */}
         <div className="max-w-3xl space-y-4">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.15]">
-            Merhaba, ben Mustafa.<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-cyan-200 to-emerald-300">
-              Kodun arkasındaki mantığı,
+            {profil.heroBaslik1 || `Merhaba, ben ${profil.isim.split(' ')[0]}.`}<br />
+            <span
+              className="text-transparent bg-clip-text"
+              style={{ backgroundImage: `linear-gradient(to right, ${vurguRengi}, ${ikincilRenk}, #34d399)` }}
+            >
+              {profil.heroVurgu || 'Kodun arkasındaki mantığı,'}
             </span><br />
-            cepteki akıllı deneyime dönüştürüyorum.
+            {profil.heroBaslik2 || 'cepteki akıllı deneyime dönüştürüyorum.'}
           </h1>
 
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
@@ -47,7 +60,8 @@ export const Hero: React.FC<HeroProps> = ({ profil, sutunlar, now }) => {
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <a
             href="#projeler"
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition"
+            style={{ backgroundColor: vurguRengi }}
+            className="px-5 py-2.5 rounded-xl hover:opacity-90 text-white font-medium text-xs shadow-lg flex items-center gap-2 transition"
           >
             <span>Projelerin Hikayelerini Oku</span>
             <ArrowDown className="w-3.5 h-3.5" />
@@ -56,12 +70,13 @@ export const Hero: React.FC<HeroProps> = ({ profil, sutunlar, now }) => {
             href="#cihaz"
             className="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-xs font-medium flex items-center gap-2 transition"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <Sparkles className="w-3.5 h-3.5" style={{ color: ikincilRenk }} />
             <span>Mobil Simülatörle Oyna</span>
           </a>
         </div>
 
         {/* 3 Pillars */}
+        {sutunlariGoster && (
         <div id="sutunlar" className="pt-8">
           <div className="text-xs font-mono text-indigo-400 uppercase tracking-wider mb-4">
             Üç Temel Mühendislik Sütunum
@@ -103,6 +118,7 @@ export const Hero: React.FC<HeroProps> = ({ profil, sutunlar, now }) => {
             ))}
           </div>
         </div>
+        )}
 
       </div>
     </section>

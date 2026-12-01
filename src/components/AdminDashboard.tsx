@@ -21,7 +21,8 @@ import {
   Download,
   Upload,
   Lock,
-  LogOut
+  LogOut,
+  Palette
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -168,6 +169,58 @@ export const AdminDashboard: React.FC = () => {
         projeler: veri.projeler.filter(p => p.id !== id)
       });
     }
+  };
+
+  const yeniUygulamaEkle = () => {
+    if (!veri) return;
+    const yeniApp: TelefonUygulamasi = {
+      id: 'app-' + Date.now(),
+      isim: 'Yeni Uygulama',
+      ikon: '✨',
+      baslik: 'Uygulama Başlığı',
+      icerik: 'Telefon simülatöründe görünecek not veya açıklama.',
+      baglantiUrl: '',
+      baglantiMetni: 'Aç'
+    };
+    setVeri({
+      ...veri,
+      telefonUygulamalari: [...veri.telefonUygulamalari, yeniApp]
+    });
+  };
+
+  const uygulamaSil = (id: string) => {
+    if (!veri) return;
+    if (confirm('Bu simülatör uygulamasını silmek istediğinize emin misiniz?')) {
+      setVeri({
+        ...veri,
+        telefonUygulamalari: veri.telefonUygulamalari.filter(a => a.id !== id)
+      });
+    }
+  };
+
+  const yeniSosyalMedyaEkle = () => {
+    if (!veri) return;
+    setVeri({
+      ...veri,
+      profil: {
+        ...veri.profil,
+        sosyalMedya: [
+          ...(veri.profil.sosyalMedya || []),
+          { platform: 'Yeni Platform', link: 'https://', ikon: 'Globe' }
+        ]
+      }
+    });
+  };
+
+  const sosyalMedyaSil = (idx: number) => {
+    if (!veri) return;
+    setVeri({
+      ...veri,
+      profil: {
+        ...veri.profil,
+        sosyalMedya: (veri.profil.sosyalMedya || []).filter((_, i) => i !== idx)
+      }
+    });
   };
 
   if (yukleniyor || !veri) {
@@ -360,6 +413,7 @@ export const AdminDashboard: React.FC = () => {
               { id: 'sutunlar', etiket: 'Mühendislik Sütunları', ikon: <Terminal className="w-4 h-4" /> },
               { id: 'projeler', etiket: 'Projeler Yönetimi', ikon: <FolderGit2 className="w-4 h-4" /> },
               { id: 'telefon', etiket: 'Mobil Simülatör Notları', ikon: <Smartphone className="w-4 h-4" /> },
+              { id: 'tema', etiket: 'Tema & Görünüm', ikon: <Palette className="w-4 h-4" /> },
               { id: 'supabase', etiket: 'Supabase & Bulut Ayarı', ikon: <Database className="w-4 h-4" /> },
             ].map((tab) => (
               <button
@@ -447,6 +501,92 @@ export const AdminDashboard: React.FC = () => {
                       onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, biyografi: e.target.value } })}
                       className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500 leading-relaxed"
                     />
+                  </div>
+                </div>
+
+                {/* Hero Ana Başlık Satırları */}
+                <div className="pt-4 border-t border-white/10 space-y-3 text-xs">
+                  <h3 className="text-sm font-bold text-white">Ana Sayfa Büyük Başlık (Hero)</h3>
+                  <div className="grid grid-cols-1 gap-3">
+                    <div>
+                      <label className="block text-slate-400 mb-1">1. Satır (Giriş)</label>
+                      <input
+                        type="text"
+                        value={veri.profil.heroBaslik1 || ''}
+                        onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, heroBaslik1: e.target.value } })}
+                        placeholder="Merhaba, ben Mustafa."
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 mb-1">2. Satır (Renkli Vurgulu Satır)</label>
+                      <input
+                        type="text"
+                        value={veri.profil.heroVurgu || ''}
+                        onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, heroVurgu: e.target.value } })}
+                        placeholder="Kodun arkasındaki mantığı,"
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-400 mb-1">3. Satır (Bitiş)</label>
+                      <input
+                        type="text"
+                        value={veri.profil.heroBaslik2 || ''}
+                        onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, heroBaslik2: e.target.value } })}
+                        placeholder="cepteki akıllı deneyime dönüştürüyorum."
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sosyal Medya Linkleri */}
+                <div className="pt-4 border-t border-white/10 space-y-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-white">Sosyal Medya Bağlantıları</h3>
+                    <button
+                      onClick={yeniSosyalMedyaEkle}
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium flex items-center gap-1 transition"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Link Ekle</span>
+                    </button>
+                  </div>
+                  <div className="space-y-2.5">
+                    {(veri.profil.sosyalMedya || []).map((sosyal, idx) => (
+                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 rounded-xl bg-white/[0.02] border border-white/10">
+                        <input
+                          type="text"
+                          value={sosyal.platform}
+                          onChange={(e) => {
+                            const list = [...veri.profil.sosyalMedya];
+                            list[idx].platform = e.target.value;
+                            setVeri({ ...veri, profil: { ...veri.profil, sosyalMedya: list } });
+                          }}
+                          placeholder="Platform (GitHub, LinkedIn...)"
+                          className="sm:col-span-4 p-2 rounded-lg bg-white/5 border border-white/10 text-white"
+                        />
+                        <input
+                          type="text"
+                          value={sosyal.link}
+                          onChange={(e) => {
+                            const list = [...veri.profil.sosyalMedya];
+                            list[idx].link = e.target.value;
+                            setVeri({ ...veri, profil: { ...veri.profil, sosyalMedya: list } });
+                          }}
+                          placeholder="https://..."
+                          className="sm:col-span-7 p-2 rounded-lg bg-white/5 border border-white/10 text-white"
+                        />
+                        <button
+                          onClick={() => sosyalMedyaSil(idx)}
+                          className="sm:col-span-1 p-2 rounded-lg text-rose-400 hover:bg-rose-500/10 flex items-center justify-center transition"
+                          title="Sil"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -750,17 +890,35 @@ export const AdminDashboard: React.FC = () => {
             {/* ================= TAB 5: TELEFON SİMÜLATÖRÜ ================= */}
             {aktifSekme === 'telefon' && (
               <div className="space-y-6">
-                <div>
-                  <h2 className="text-lg font-bold text-white">Mobil Simülatör Uygulamaları & Notları</h2>
-                  <p className="text-xs text-slate-400 mt-0.5">Ziyaretçilerin ekrandaki Android telefon simülatöründe gördüğü uygulamalar ve günlük notlar.</p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-bold text-white">Mobil Simülatör Uygulamaları & Notları</h2>
+                    <p className="text-xs text-slate-400 mt-0.5">Ziyaretçilerin ekrandaki Android telefon simülatöründe gördüğü uygulamalar ve günlük notlar.</p>
+                  </div>
+                  <button
+                    onClick={yeniUygulamaEkle}
+                    className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Uygulama Ekle</span>
+                  </button>
                 </div>
 
                 <div className="space-y-4">
                   {veri.telefonUygulamalari.map((app, index) => (
                     <div key={app.id} className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3 text-xs">
-                      <div className="flex items-center gap-2 font-bold text-white text-sm">
-                        <span>{app.ikon}</span>
-                        <span>{app.isim}</span>
+                      <div className="flex items-center justify-between pb-2 border-b border-white/5">
+                        <div className="flex items-center gap-2 font-bold text-white text-sm">
+                          <span>{app.ikon}</span>
+                          <span>{app.isim}</span>
+                        </div>
+                        <button
+                          onClick={() => uygulamaSil(app.id)}
+                          className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition"
+                          title="Uygulamayı Sil"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -855,7 +1013,139 @@ export const AdminDashboard: React.FC = () => {
               </div>
             )}
 
-            {/* ================= TAB 6: SUPABASE AYARI ================= */}
+            {/* ================= TAB 6: TEMA & GÖRÜNÜM ================= */}
+            {aktifSekme === 'tema' && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-lg font-bold text-white">Tema, Renk Paleti & Bölüm Görünürlüğü</h2>
+                  <p className="text-xs text-slate-400 mt-0.5">Sitenin ana renklerini, arka plan tonunu ve hangi bölümlerin görüneceğini anında değiştirin.</p>
+                </div>
+
+                {/* Hazır Renk Şablonları */}
+                <div className="space-y-2.5 text-xs">
+                  <label className="block text-slate-400 font-medium">Hazır Renk Temaları (Tek Tıkla Uygula)</label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {[
+                      { ad: 'Kraliyet İndigosu', vurgu: '#6366f1', ikincil: '#06b6d4', bg: '#090c15' },
+                      { ad: 'Zümrüt & Matrix', vurgu: '#10b981', ikincil: '#14b8a6', bg: '#07110e' },
+                      { ad: 'Kraliyet Moru', vurgu: '#a855f7', ikincil: '#ec4899', bg: '#0d0917' },
+                      { ad: 'Altın & Amber', vurgu: '#f59e0b', ikincil: '#f97316', bg: '#120e08' },
+                      { ad: 'Yakut Kırmızısı', vurgu: '#f43f5e', ikincil: '#fb7185', bg: '#14090d' },
+                      { ad: 'Saf Siyah & Mavi', vurgu: '#3b82f6', ikincil: '#38bdf8', bg: '#050608' },
+                    ].map((preset) => (
+                      <button
+                        key={preset.ad}
+                        onClick={() =>
+                          setVeri({
+                            ...veri,
+                            tema: {
+                              ...veri.tema,
+                              vurguRengi: preset.vurgu,
+                              ikincilRenk: preset.ikincil,
+                              arkaPlanRengi: preset.bg,
+                            },
+                          })
+                        }
+                        className="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-2.5 text-left transition"
+                      >
+                        <span
+                          className="w-5 h-5 rounded-full shrink-0 border border-white/20"
+                          style={{ background: `linear-gradient(135deg, ${preset.vurgu}, ${preset.ikincil})` }}
+                        />
+                        <span className="text-white font-medium truncate">{preset.ad}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Özel Renk Seçiciler */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-2 border-t border-white/10">
+                  <div>
+                    <label className="block text-slate-400 mb-1.5">Ana Vurgu Rengi</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={veri.tema?.vurguRengi || '#6366f1'}
+                        onChange={(e) => setVeri({ ...veri, tema: { ...veri.tema, vurguRengi: e.target.value } })}
+                        className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                      />
+                      <span className="font-mono text-slate-300">{veri.tema?.vurguRengi || '#6366f1'}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 mb-1.5">İkincil Vurgu Rengi</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={veri.tema?.ikincilRenk || '#06b6d4'}
+                        onChange={(e) => setVeri({ ...veri, tema: { ...veri.tema, ikincilRenk: e.target.value } })}
+                        className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                      />
+                      <span className="font-mono text-slate-300">{veri.tema?.ikincilRenk || '#06b6d4'}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-400 mb-1.5">Arka Plan Rengi</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={veri.tema?.arkaPlanRengi || '#090c15'}
+                        onChange={(e) => setVeri({ ...veri, tema: { ...veri.tema, arkaPlanRengi: e.target.value } })}
+                        className="w-10 h-10 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                      />
+                      <span className="font-mono text-slate-300">{veri.tema?.arkaPlanRengi || '#090c15'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bölüm Görünürlüğü */}
+                <div className="pt-4 border-t border-white/10 space-y-3 text-xs">
+                  <h3 className="text-sm font-bold text-white">Bölüm Görünürlüğü (Aç / Kapa)</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {([
+                      { key: 'sutunlar', ad: '3 Mühendislik Sütunu' },
+                      { key: 'simulator', ad: 'İnteraktif Android Simülatörü' },
+                      { key: 'projeler', ad: 'Projeler Bölümü' },
+                      { key: 'suAn', ad: '"Şu Anda Masamda Ne Var?" Bölümü' },
+                    ] as const).map((item) => {
+                      const acik = veri.tema?.gorunurluk?.[item.key] ?? true;
+                      return (
+                        <label
+                          key={item.key}
+                          className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between cursor-pointer hover:border-indigo-500/40 transition"
+                        >
+                          <span className="text-white font-medium">{item.ad}</span>
+                          <input
+                            type="checkbox"
+                            checked={acik}
+                            onChange={(e) =>
+                              setVeri({
+                                ...veri,
+                                tema: {
+                                  ...veri.tema,
+                                  gorunurluk: {
+                                    sutunlar: veri.tema?.gorunurluk?.sutunlar ?? true,
+                                    simulator: veri.tema?.gorunurluk?.simulator ?? true,
+                                    projeler: veri.tema?.gorunurluk?.projeler ?? true,
+                                    suAn: veri.tema?.gorunurluk?.suAn ?? true,
+                                    [item.key]: e.target.checked,
+                                  },
+                                },
+                              })
+                            }
+                            className="w-4 h-4 accent-indigo-500 cursor-pointer"
+                          />
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= TAB 7: SUPABASE AYARI ================= */}
             {aktifSekme === 'supabase' && (
               <div className="space-y-6">
                 <div>

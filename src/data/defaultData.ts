@@ -5,6 +5,9 @@ export const varsayilanPortfolyoVerisi: PortfolyoVerisi = {
     isim: "Mustafa Hali",
     unvan: "Bilgisayar Mühendisliği Öğrencisi & Yazılım Geliştirici",
     universite: "İstanbul Gedik Üniversitesi",
+    heroBaslik1: "Merhaba, ben Mustafa.",
+    heroVurgu: "Kodun arkasındaki mantığı,",
+    heroBaslik2: "cepteki akıllı deneyime dönüştürüyorum.",
     biyografi: "Robotik PR sloganları yerine doğrudan gerçeği söyleyeyim: Zamanımın bir kısmı C ve C++ ile bellek sızıntıları, veri yapıları ve algoritmaları çözerek makineyi anlamakla geçiyor. Diğer yarısında ise Kotlin ve Android ekosisteminde, modern yapay zeka modellerini insan hayatını kolaylaştıracak mobil araçlara dönüştürüyorum.",
     avatarUrl: "https://images.unsplash.com/photo-1534972195531-a756b1129f63?q=80&w=800",
     eposta: "241041127@stu.gedik.edu.tr",
@@ -125,6 +128,13 @@ export const varsayilanPortfolyoVerisi: PortfolyoVerisi = {
   tema: {
     vurguRengi: "#6366f1",
     ikincilRenk: "#06b6d4",
-    koyuMod: true
+    arkaPlanRengi: "#090c15",
+    koyuMod: true,
+    gorunurluk: {
+      sutunlar: true,
+      simulator: true,
+      projeler: true,
+      suAn: true
+    }
   }
 };
