@@ -4,15 +4,16 @@ import { ExternalLink, Github, Sparkles } from 'lucide-react';
 
 interface ProjectsProps {
   projeler: Proje[];
+  vurguRengi?: string;
 }
 
-export const Projects: React.FC<ProjectsProps> = ({ projeler }) => {
+export const Projects: React.FC<ProjectsProps> = ({ projeler, vurguRengi = '#6366f1' }) => {
   return (
     <section id="projeler" className="py-12 border-t border-white/5">
       <div className="space-y-6">
         
         <div>
-          <div className="text-xs font-mono text-indigo-400 uppercase tracking-wider">
+          <div className="text-xs font-mono uppercase tracking-wider" style={{ color: vurguRengi }}>
             Gerçek Motivasyon & Kodlama
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
@@ -60,7 +61,7 @@ export const Projects: React.FC<ProjectsProps> = ({ projeler }) => {
 
                   {/* "Why I built it" story box */}
                   <div className="mt-3.5 p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
-                    <div className="text-[10px] font-mono text-indigo-400 mb-1 flex items-center gap-1">
+                    <div className="text-[10px] font-mono mb-1 flex items-center gap-1" style={{ color: vurguRengi }}>
                       <Sparkles className="w-3 h-3" />
                       <span>Neden Yaptım?</span>
                     </div>
@@ -90,7 +91,8 @@ export const Projects: React.FC<ProjectsProps> = ({ projeler }) => {
                         href={proje.canliLink}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium flex items-center gap-1.5 transition"
+                        style={{ backgroundColor: vurguRengi }}
+                        className="px-3.5 py-1.5 rounded-xl hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 transition"
                       >
                         <span>Canlı Site</span>
                         <ExternalLink className="w-3 h-3" />

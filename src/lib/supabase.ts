@@ -3,7 +3,6 @@ import { PortfolyoVerisi } from '../types';
 import { varsayilanPortfolyoVerisi } from '../data/defaultData';
 
 const LOCAL_STORAGE_KEY = 'mustafahali_portfolio_data_v2';
-const SUPABASE_CONFIG_KEY = 'mustafahali_supabase_config_v2';
 
 let cachedClient: SupabaseClient | null = null;
 let cachedSignature = '';
@@ -13,33 +12,18 @@ const temizleUrl = (rawUrl: string): string => {
   return rawUrl.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
 };
 
-// Local storage'dan veya env'den Supabase yapılandırmasını al
+// Env'den Supabase yapılandırmasını al ve eski yerel ayarı temizle
 export const getSupabaseConfig = () => {
-  const localConfig = localStorage.getItem(SUPABASE_CONFIG_KEY);
-  if (localConfig) {
-    try {
-      const parsed = JSON.parse(localConfig);
-      if (parsed.url && parsed.anonKey) {
-        return {
-          url: temizleUrl(parsed.url),
-          anonKey: parsed.anonKey.trim()
-        };
-      }
-    } catch (e) {
-      // fallback
-    }
+  try {
+    localStorage.removeItem('mustafahali_supabase_config_v2');
+  } catch {
+    // ignore storage errors
   }
 
   return {
     url: temizleUrl(import.meta.env.VITE_SUPABASE_URL || ''),
     anonKey: (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim()
   };
-};
-
-export const saveSupabaseConfig = (url: string, anonKey: string) => {
-  localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url: temizleUrl(url), anonKey: anonKey.trim() }));
-  cachedClient = null;
-  cachedSignature = '';
 };
 
 // Tekil (Singleton) İstemci oluşturucu — Auth oturumu korunsun diye

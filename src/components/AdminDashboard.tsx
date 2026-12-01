@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PortfolyoVerisi, Proje, TelefonUygulamasi } from '../types';
-import { veriYukle, veriKaydet, getSupabaseConfig, saveSupabaseConfig, isSupabaseConfigured, mevcutOturumGetir, adminGirisYap, adminCikisYap } from '../lib/supabase';
+import { veriYukle, veriKaydet, isSupabaseConfigured, mevcutOturumGetir, adminGirisYap, adminCikisYap } from '../lib/supabase';
 import { 
   Save, 
   ArrowLeft, 
@@ -10,13 +10,10 @@ import {
   Terminal, 
   FolderGit2, 
   Smartphone, 
-  Database, 
   Plus, 
   Trash2, 
   CheckCircle, 
   AlertCircle, 
-  ExternalLink,
-  Copy,
   RefreshCw,
   Download,
   Upload,
@@ -25,7 +22,12 @@ import {
   Palette
 } from 'lucide-react';
 
-export const AdminDashboard: React.FC = () => {
+interface AdminDashboardProps {
+  mevcutVeri?: PortfolyoVerisi;
+  onVeriGuncellendi?: (yeniVeri: PortfolyoVerisi) => void;
+}
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVeriGuncellendi }) => {
   const [veri, setVeri] = useState<PortfolyoVerisi | null>(null);
   const [yukleniyor, setYukleniyor] = useState(true);
   const [kaydediliyor, setKaydediliyor] = useState(false);
@@ -38,19 +40,12 @@ export const AdminDashboard: React.FC = () => {
   const [girisSifre, setGirisSifre] = useState('');
   const [girisYapiliyor, setGirisYapiliyor] = useState(false);
   const [girisHatasi, setGirisHatasi] = useState('');
-  
-  // Supabase ayarları
-  const [supabaseUrl, setSupabaseUrl] = useState('');
-  const [supabaseKey, setSupabaseKey] = useState('');
   const [supabaseAktif, setSupabaseAktif] = useState(false);
 
   useEffect(() => {
     const baslat = async () => {
       const sbAktif = isSupabaseConfigured();
       setSupabaseAktif(sbAktif);
-      const sbConfig = getSupabaseConfig();
-      setSupabaseUrl(sbConfig.url || '');
-      setSupabaseKey(sbConfig.anonKey || '');
 
       if (sbAktif) {
         const session = await mevcutOturumGetir();
@@ -60,10 +55,11 @@ export const AdminDashboard: React.FC = () => {
       }
 
       const data = await veriYukle();
-      setVeri(data);
+      setVeri(data || mevcutVeri || null);
       setYukleniyor(false);
     };
     baslat();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleGiris = async (e: React.FormEvent) => {
@@ -93,17 +89,12 @@ export const AdminDashboard: React.FC = () => {
   const kaydet = async () => {
     if (!veri) return;
     setKaydediliyor(true);
-    
-    // Varsa Supabase yapılandırmasını kaydet
-    if (supabaseUrl || supabaseKey) {
-      saveSupabaseConfig(supabaseUrl, supabaseKey);
-      setSupabaseAktif(isSupabaseConfigured());
-    }
 
     const sonuc = await veriKaydet(veri);
     setKaydediliyor(false);
 
     if (sonuc.basarili) {
+      onVeriGuncellendi?.(veri);
       if (sonuc.supabaseGuncellendi) {
         bildirimGoster('basari', '🎉 Tüm değişiklikler Supabase bulutuna ve yerel belleğe kaydedildi!');
       } else {
@@ -311,54 +302,55 @@ export const AdminDashboard: React.FC = () => {
     <div className="min-h-screen bg-[#090c15] text-slate-200">
       
       {/* Top Header */}
-      <header className="sticky top-0 z-50 bg-[#0d1222]/90 backdrop-blur-md border-b border-white/10 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <header className="sticky top-0 z-50 bg-[#0d1222]/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-3.5">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <Link
               to="/"
-              className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/5 text-xs font-medium flex items-center gap-1.5 transition"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/5 text-xs font-medium flex items-center gap-1.5 transition shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Portfolyoya Dön</span>
+              <span className="hidden sm:inline">Portfolyoya Dön</span>
+              <span className="sm:hidden">Site</span>
             </Link>
-            <div className="h-4 w-[1px] bg-white/10"></div>
-            <div>
-              <h1 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                <span>Yönetim Divanı (Dashboard)</span>
+            <div className="h-4 w-[1px] bg-white/10 hidden sm:block"></div>
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2 truncate">
+                <span>Yönetim Divanı<span className="hidden sm:inline"> (Dashboard)</span></span>
                 {supabaseAktif ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
-                    ● Supabase Canlı
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono shrink-0">
+                    ● Canlı
                   </span>
                 ) : (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-mono">
-                    ● Yerel Kayıt Aktif
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 font-mono shrink-0">
+                    ● Yerel
                   </span>
                 )}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               onClick={jsonIndir}
               className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs flex items-center gap-1.5 transition"
               title="JSON Olarak Yedek İndir"
             >
               <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">Yedekle</span>
+              <span className="hidden md:inline">Yedekle</span>
             </button>
 
             <label className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs flex items-center gap-1.5 transition cursor-pointer" title="JSON Yedeği Yükle">
               <Upload className="w-4 h-4" />
-              <span className="hidden sm:inline">Yükle</span>
+              <span className="hidden md:inline">Yükle</span>
               <input type="file" accept=".json" onChange={jsonYukle} className="hidden" />
             </label>
 
             <button
               onClick={kaydet}
               disabled={kaydediliyor}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition"
+              className="px-3 sm:px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 flex items-center gap-1.5 sm:gap-2 transition whitespace-nowrap"
             >
               {kaydediliyor ? (
                 <>
@@ -368,7 +360,8 @@ export const AdminDashboard: React.FC = () => {
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  <span>Değişiklikleri Kaydet</span>
+                  <span className="hidden sm:inline">Değişiklikleri Kaydet</span>
+                  <span className="sm:hidden">Kaydet</span>
                 </>
               )}
             </button>
@@ -389,7 +382,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Notification Toast */}
       {bildirim.metin && (
-        <div className="max-w-7xl mx-auto px-6 pt-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
           <div className={`p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-medium border ${
             bildirim.tip === 'basari' 
               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' 
@@ -402,27 +395,26 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* Main Layout */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           
           {/* Sidebar Tabs */}
-          <div className="lg:col-span-3 space-y-1.5">
+          <div className="lg:col-span-3 flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0">
             {[
-              { id: 'profil', etiket: 'Profil & Biyografi', ikon: <User className="w-4 h-4" /> },
-              { id: 'now', etiket: 'Canlı Durum (Şu An)', ikon: <Compass className="w-4 h-4" /> },
-              { id: 'sutunlar', etiket: 'Mühendislik Sütunları', ikon: <Terminal className="w-4 h-4" /> },
-              { id: 'projeler', etiket: 'Projeler Yönetimi', ikon: <FolderGit2 className="w-4 h-4" /> },
-              { id: 'telefon', etiket: 'Mobil Simülatör Notları', ikon: <Smartphone className="w-4 h-4" /> },
-              { id: 'tema', etiket: 'Tema & Görünüm', ikon: <Palette className="w-4 h-4" /> },
-              { id: 'supabase', etiket: 'Supabase & Bulut Ayarı', ikon: <Database className="w-4 h-4" /> },
+              { id: 'profil', etiket: 'Profil & Biyografi', ikon: <User className="w-4 h-4 shrink-0" /> },
+              { id: 'now', etiket: 'Canlı Durum (Şu An)', ikon: <Compass className="w-4 h-4 shrink-0" /> },
+              { id: 'sutunlar', etiket: 'Mühendislik Sütunları', ikon: <Terminal className="w-4 h-4 shrink-0" /> },
+              { id: 'projeler', etiket: 'Projeler Yönetimi', ikon: <FolderGit2 className="w-4 h-4 shrink-0" /> },
+              { id: 'telefon', etiket: 'Mobil Simülatör Notları', ikon: <Smartphone className="w-4 h-4 shrink-0" /> },
+              { id: 'tema', etiket: 'Tema & Görünüm', ikon: <Palette className="w-4 h-4 shrink-0" /> },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setAktifSekme(tab.id)}
-                className={`w-full p-3 rounded-2xl text-xs font-medium flex items-center gap-3 transition-all ${
+                className={`w-auto lg:w-full px-3.5 py-2.5 sm:p-3 rounded-2xl text-xs font-medium flex items-center gap-2.5 sm:gap-3 transition-all whitespace-nowrap shrink-0 ${
                   aktifSekme === tab.id
                     ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 font-semibold'
-                    : 'bg-white/[0.02] text-slate-400 hover:text-white hover:bg-white/5'
+                    : 'bg-white/[0.02] text-slate-400 hover:text-white hover:bg-white/5 border border-white/5 lg:border-transparent'
                 }`}
               >
                 {tab.ikon}
@@ -432,7 +424,7 @@ export const AdminDashboard: React.FC = () => {
           </div>
 
           {/* Tab Content Panes */}
-          <div className="lg:col-span-9 bg-[#101524] rounded-3xl p-6 sm:p-8 border border-white/10 shadow-xl space-y-6">
+          <div className="lg:col-span-9 bg-[#101524] rounded-3xl p-4 sm:p-8 border border-white/10 shadow-xl space-y-6">
             
             {/* ================= TAB 1: PROFİL ================= */}
             {aktifSekme === 'profil' && (
@@ -1142,107 +1134,6 @@ export const AdminDashboard: React.FC = () => {
                     })}
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* ================= TAB 7: SUPABASE AYARI ================= */}
-            {aktifSekme === 'supabase' && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-lg font-bold text-white">Supabase Bulut Veritabanı Entegrasyonu</h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    İstediğiniz zaman Supabase üzerinden oluşturacağınız projenin bilgilerini buraya girerek bulut senkronizasyonunu anında başlatabilirsiniz.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-300 space-y-2">
-                  <div className="font-bold flex items-center gap-1.5">
-                    <span>💡</span> Nasıl Bağlanır?
-                  </div>
-                  <ol className="list-decimal pl-4 space-y-1 text-slate-300">
-                    <li><a href="https://supabase.com" target="_blank" className="underline text-cyan-400">supabase.com</a> adresinde ücretsiz bir proje açın.</li>
-                    <li>Supabase sol menüsünden <strong>Project Settings → API</strong> kısmına gidin.</li>
-                    <li><strong>Project URL</strong> ve <strong>anon public</strong> anahtarını aşağıdaki kutulara yapıştırın.</li>
-                    <li>Aşağıdaki SQL şemasını kopyalayıp Supabase <strong>SQL Editor</strong> bölümünde çalıştırın.</li>
-                  </ol>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 text-xs">
-                  <div>
-                    <label className="block text-slate-400 mb-1">Supabase Project URL</label>
-                    <input
-                      type="text"
-                      placeholder="https://xyzcompany.supabase.co"
-                      value={supabaseUrl}
-                      onChange={(e) => setSupabaseUrl(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white font-mono"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-400 mb-1">Supabase Anon Public Key</label>
-                    <input
-                      type="password"
-                      placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                      value={supabaseKey}
-                      onChange={(e) => setSupabaseKey(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white font-mono"
-                    />
-                  </div>
-                </div>
-
-                {/* Ready SQL Schema Box */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono text-slate-400">Gerekli SQL Şeması (Tek tıkla kopyalayın):</span>
-                    <button
-                      onClick={() => {
-                        const sql = `CREATE TABLE IF NOT EXISTS portfolyo_ayarlar (
-  id TEXT PRIMARY KEY,
-  icerik JSONB NOT NULL,
-  guncellenme_tarihi TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-ALTER TABLE portfolyo_ayarlar ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Portfolyo verisini herkes okuyabilir" 
-ON portfolyo_ayarlar FOR SELECT 
-USING (true);
-
-CREATE POLICY "Anon key veya admin güncelleyebilir" 
-ON portfolyo_ayarlar FOR ALL 
-USING (true)
-WITH CHECK (true);`;
-                        navigator.clipboard.writeText(sql);
-                        bildirimGoster('basari', 'SQL şeması panoya kopyalandı!');
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-300 flex items-center gap-1 transition"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>SQL'i Kopyala</span>
-                    </button>
-                  </div>
-
-                  <pre className="p-3 rounded-2xl bg-black/60 border border-white/10 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">
-{`CREATE TABLE IF NOT EXISTS portfolyo_ayarlar (
-  id TEXT PRIMARY KEY,
-  icerik JSONB NOT NULL,
-  guncellenme_tarihi TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-ALTER TABLE portfolyo_ayarlar ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Portfolyo verisini herkes okuyabilir" 
-ON portfolyo_ayarlar FOR SELECT 
-USING (true);
-
-CREATE POLICY "Anon key veya admin güncelleyebilir" 
-ON portfolyo_ayarlar FOR ALL 
-USING (true)
-WITH CHECK (true);`}
-                  </pre>
-                </div>
-
               </div>
             )}
 

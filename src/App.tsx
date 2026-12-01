@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { PortfolyoVerisi } from './types';
 import { veriYukle } from './lib/supabase';
@@ -12,7 +12,13 @@ import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/AdminDashboard';
 import { RefreshCw } from 'lucide-react';
 
-function PortfolioAnaSayfa({ veri }: { veri: PortfolyoVerisi }) {
+function PortfolioAnaSayfa({
+  veri,
+  onYenile
+}: {
+  veri: PortfolyoVerisi;
+  onYenile?: (yeniVeri: PortfolyoVerisi) => void;
+}) {
   const tema = veri.tema || varsayilanPortfolyoVerisi.tema;
   const vurguRengi = tema.vurguRengi || '#6366f1';
   const ikincilRenk = tema.ikincilRenk || '#06b6d4';
@@ -23,6 +29,12 @@ function PortfolioAnaSayfa({ veri }: { veri: PortfolyoVerisi }) {
     projeler: tema.gorunurluk?.projeler ?? true,
     suAn: tema.gorunurluk?.suAn ?? true,
   };
+
+  useEffect(() => {
+    veriYukle().then((guncel) => {
+      if (guncel) onYenile?.(guncel);
+    });
+  }, [onYenile]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--vurgu-rengi', vurguRengi);
@@ -52,7 +64,12 @@ function PortfolioAnaSayfa({ veri }: { veri: PortfolyoVerisi }) {
       </div>
 
       <div className="relative z-10">
-        <Navbar profil={veri.profil} now={veri.now} />
+        <Navbar
+          profil={veri.profil}
+          now={veri.now}
+          vurguRengi={vurguRengi}
+          ikincilRenk={ikincilRenk}
+        />
 
         <main className="max-w-6xl mx-auto px-4 sm:px-6">
           <Hero
@@ -80,11 +97,16 @@ function PortfolioAnaSayfa({ veri }: { veri: PortfolyoVerisi }) {
                   Uygulama simgelerine tıklayarak projelerin ve notların telefonun içinde canlandığını görün.
                 </p>
               </div>
-              <PhoneSimulator uygulamalar={veri.telefonUygulamalari} />
+              <PhoneSimulator
+                uygulamalar={veri.telefonUygulamalari}
+                vurguRengi={vurguRengi}
+              />
             </div>
           )}
 
-          {gorunurluk.projeler && <Projects projeler={veri.projeler} />}
+          {gorunurluk.projeler && (
+            <Projects projeler={veri.projeler} vurguRengi={vurguRengi} />
+          )}
           {gorunurluk.suAn && <NowSection now={veri.now} profil={veri.profil} />}
         </main>
 
@@ -97,6 +119,10 @@ function PortfolioAnaSayfa({ veri }: { veri: PortfolyoVerisi }) {
 export default function App() {
   const [veri, setVeri] = useState<PortfolyoVerisi>(varsayilanPortfolyoVerisi);
   const [yukleniyor, setYukleniyor] = useState(true);
+
+  const handleVeriGuncelle = useCallback((yeniVeri: PortfolyoVerisi) => {
+    setVeri(yeniVeri);
+  }, []);
 
   useEffect(() => {
     const baslat = async () => {
@@ -119,8 +145,19 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<PortfolioAnaSayfa veri={veri} />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route
+          path="/"
+          element={<PortfolioAnaSayfa veri={veri} onYenile={handleVeriGuncelle} />}
+        />
+        <Route
+          path="/admin"
+          element={
+            <AdminDashboard
+              mevcutVeri={veri}
+              onVeriGuncellendi={handleVeriGuncelle}
+            />
+          }
+        />
       </Routes>
     </Router>
   );
