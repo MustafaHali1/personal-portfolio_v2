@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PortfolyoVerisi, Proje, TelefonUygulamasi } from '../types';
-import { veriYukle, veriKaydet, getSupabaseConfig, saveSupabaseConfig, isSupabaseConfigured } from '../lib/supabase';
+import { veriYukle, veriKaydet, getSupabaseConfig, saveSupabaseConfig, isSupabaseConfigured, mevcutOturumGetir, adminGirisYap, adminCikisYap } from '../lib/supabase';
 import { 
   Save, 
   ArrowLeft, 
@@ -19,7 +19,9 @@ import {
   Copy,
   RefreshCw,
   Download,
-  Upload
+  Upload,
+  Lock,
+  LogOut
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -28,6 +30,13 @@ export const AdminDashboard: React.FC = () => {
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [aktifSekme, setAktifSekme] = useState<string>('profil');
   const [bildirim, setBildirim] = useState<{ tip: 'basari' | 'hata' | ''; metin: string }>({ tip: '', metin: '' });
+
+  // Auth durumları
+  const [oturumAcik, setOturumAcik] = useState(false);
+  const [girisEmail, setGirisEmail] = useState('241041127@stu.gedik.edu.tr');
+  const [girisSifre, setGirisSifre] = useState('');
+  const [girisYapiliyor, setGirisYapiliyor] = useState(false);
+  const [girisHatasi, setGirisHatasi] = useState('');
   
   // Supabase ayarları
   const [supabaseUrl, setSupabaseUrl] = useState('');
@@ -36,16 +45,44 @@ export const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     const baslat = async () => {
-      const data = await veriYukle();
-      setVeri(data);
+      const sbAktif = isSupabaseConfigured();
+      setSupabaseAktif(sbAktif);
       const sbConfig = getSupabaseConfig();
       setSupabaseUrl(sbConfig.url || '');
       setSupabaseKey(sbConfig.anonKey || '');
-      setSupabaseAktif(isSupabaseConfigured());
+
+      if (sbAktif) {
+        const session = await mevcutOturumGetir();
+        setOturumAcik(Boolean(session));
+      } else {
+        setOturumAcik(true);
+      }
+
+      const data = await veriYukle();
+      setVeri(data);
       setYukleniyor(false);
     };
     baslat();
   }, []);
+
+  const handleGiris = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGirisHatasi('');
+    setGirisYapiliyor(true);
+    const sonuc = await adminGirisYap(girisEmail, girisSifre);
+    setGirisYapiliyor(false);
+    if (sonuc.basarili) {
+      setOturumAcik(true);
+      setGirisSifre('');
+    } else {
+      setGirisHatasi(sonuc.hata || 'E-posta veya şifre hatalı.');
+    }
+  };
+
+  const handleCikis = async () => {
+    await adminCikisYap();
+    setOturumAcik(false);
+  };
 
   const bildirimGoster = (tip: 'basari' | 'hata', metin: string) => {
     setBildirim({ tip, metin });
@@ -142,6 +179,81 @@ export const AdminDashboard: React.FC = () => {
     );
   }
 
+  if (supabaseAktif && !oturumAcik) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#090c15] text-slate-200 px-4">
+        <div className="w-full max-w-md bg-[#101524] border border-white/10 rounded-3xl p-8 shadow-2xl space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold text-white">Yönetim Divanı Girişi</h1>
+                <p className="text-xs text-slate-400">Supabase Admin hesabınızla oturum açın</p>
+              </div>
+            </div>
+          </div>
+
+          {girisHatasi && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{girisHatasi}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleGiris} className="space-y-4 text-xs">
+            <div>
+              <label className="block text-slate-400 mb-1.5">Admin E-posta</label>
+              <input
+                type="email"
+                required
+                value={girisEmail}
+                onChange={(e) => setGirisEmail(e.target.value)}
+                placeholder="ornek@mail.com"
+                className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-slate-400 mb-1.5">Şifre</label>
+              <input
+                type="password"
+                required
+                value={girisSifre}
+                onChange={(e) => setGirisSifre(e.target.value)}
+                placeholder="••••••••"
+                className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={girisYapiliyor}
+              className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2"
+            >
+              {girisYapiliyor ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>Giriş Yapılıyor...</span>
+                </>
+              ) : (
+                <span>Divana Giriş Yap</span>
+              )}
+            </button>
+          </form>
+
+          <div className="pt-2 border-t border-white/5 text-center">
+            <Link to="/" className="text-xs text-slate-400 hover:text-white inline-flex items-center gap-1.5 transition">
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Portfolyoya Dön</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#090c15] text-slate-200">
       
@@ -207,6 +319,16 @@ export const AdminDashboard: React.FC = () => {
                 </>
               )}
             </button>
+
+            {supabaseAktif && (
+              <button
+                onClick={handleCikis}
+                className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-xs flex items-center gap-1.5 transition"
+                title="Güvenli Çıkış Yap"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
         </div>
