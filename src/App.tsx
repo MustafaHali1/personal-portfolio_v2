@@ -107,7 +107,9 @@ function PortfolioAnaSayfa({
           {gorunurluk.projeler && (
             <Projects projeler={veri.projeler} vurguRengi={vurguRengi} />
           )}
-          {gorunurluk.suAn && <NowSection now={veri.now} profil={veri.profil} />}
+          {gorunurluk.suAn && (
+            <NowSection now={veri.now} profil={veri.profil} vurguRengi={vurguRengi} />
+          )}
         </main>
 
         <Footer profil={veri.profil} />

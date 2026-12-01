@@ -1,4 +1,4 @@
-﻿import { PortfolyoVerisi } from '../types';
+﻿import { NowKart, NowStatus, PortfolyoVerisi } from '../types';
 
 export const varsayilanPortfolyoVerisi: PortfolyoVerisi = {
   profil: {
@@ -36,7 +36,48 @@ export const varsayilanPortfolyoVerisi: PortfolyoVerisi = {
     kahveSayisi: 3,
     okunanKaynak: "Modern Android Architecture & Coroutines Docs",
     durumMesaji: "Staj ve yenilikçi projelere açık",
-    kampus: "Gedik Kampüsü, Kartal"
+    kampus: "Gedik Kampüsü, Kartal",
+    ustRozetGoster: true,
+    ustRozetMetni: "☕ 3. Kupa Kahve • Gedik Kampüsü, Kartal",
+    ustRozetRenk: "#34d399",
+    bolumUstEtiket: "Canlı Geliştirici Durumu",
+    bolumBaslik: "Şu Anda Masamda Ne Var?",
+    altDavetGoster: true,
+    altDavetMetni: "Staj, mobil proje fikirleri veya sadece bilgisayar mühendisliği üzerine sohbet etmek için:",
+    kartlar: [
+      {
+        id: "odak",
+        ikon: "Compass",
+        renk: "#818cf8",
+        etiket: "Odak Konusu",
+        deger: "Android SDK & Jetpack Compose Mimarileri",
+        altAciklama: "Aktif kodlama & denemeler"
+      },
+      {
+        id: "muzik",
+        ikon: "Music",
+        renk: "#22d3ee",
+        etiket: "Kulaklıkta Ne Var?",
+        deger: "Synthwave / Lo-Fi Beats",
+        altAciklama: "Kod yazarken ritim"
+      },
+      {
+        id: "kahve",
+        ikon: "Coffee",
+        renk: "#fbbf24",
+        etiket: "Kahve Sayacı",
+        deger: "Günün 3. Kupası ☕",
+        altAciklama: "Algoritmaları besleyen yakıt"
+      },
+      {
+        id: "kaynak",
+        ikon: "BookOpen",
+        renk: "#c084fc",
+        etiket: "İncelenen Kaynak",
+        deger: "Modern Android Architecture & Coroutines Docs",
+        altAciklama: "Mimari & dökümantasyon"
+      }
+    ]
   },
   sutunlar: [
     {
@@ -137,4 +178,51 @@ export const varsayilanPortfolyoVerisi: PortfolyoVerisi = {
       suAn: true
     }
   }
+};
+
+export const cozumleUstRozetMetni = (now?: NowStatus): string => {
+  if (!now) return "☕ 3. Kupa Kahve • Gedik Kampüsü";
+  if (now.ustRozetMetni !== undefined) return now.ustRozetMetni;
+  return `☕ ${now.kahveSayisi ?? 3}. Kupa Kahve • ${now.kampus || 'Gedik Kampüsü'}`;
+};
+
+export const cozumleNowKartlar = (now?: NowStatus): NowKart[] => {
+  if (now && Array.isArray(now.kartlar)) {
+    return now.kartlar;
+  }
+  const varsayilan = varsayilanPortfolyoVerisi.now;
+  return [
+    {
+      id: "odak",
+      ikon: "Compass",
+      renk: "#818cf8",
+      etiket: "Odak Konusu",
+      deger: now?.calisilanKonu || varsayilan.calisilanKonu || "",
+      altAciklama: "Aktif kodlama & denemeler"
+    },
+    {
+      id: "muzik",
+      ikon: "Music",
+      renk: "#22d3ee",
+      etiket: "Kulaklıkta Ne Var?",
+      deger: now?.calanMuzik || varsayilan.calanMuzik || "",
+      altAciklama: "Kod yazarken ritim"
+    },
+    {
+      id: "kahve",
+      ikon: "Coffee",
+      renk: "#fbbf24",
+      etiket: "Kahve Sayacı",
+      deger: `Günün ${now?.kahveSayisi ?? varsayilan.kahveSayisi ?? 3}. Kupası ☕`,
+      altAciklama: "Algoritmaları besleyen yakıt"
+    },
+    {
+      id: "kaynak",
+      ikon: "BookOpen",
+      renk: "#c084fc",
+      etiket: "İncelenen Kaynak",
+      deger: now?.okunanKaynak || varsayilan.okunanKaynak || "",
+      altAciklama: "Mimari & dökümantasyon"
+    }
+  ];
 };

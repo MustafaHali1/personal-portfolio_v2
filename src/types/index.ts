@@ -18,13 +18,30 @@ export interface ProfilVerisi {
   sosyalMedya: SosyalMedya[];
 }
 
+export interface NowKart {
+  id: string;
+  ikon: string; // 'Compass' | 'Music' | 'Coffee' | 'BookOpen' | 'Terminal' | 'Cpu' | 'Zap' | 'Rocket' | 'Gamepad2' veya emoji
+  renk: string; // hex color, e.g. '#818cf8'
+  etiket: string;
+  deger: string;
+  altAciklama: string;
+}
+
 export interface NowStatus {
-  calisilanKonu: string;
-  calanMuzik: string;
-  kahveSayisi: number;
-  okunanKaynak: string;
+  calisilanKonu?: string;
+  calanMuzik?: string;
+  kahveSayisi?: number;
+  okunanKaynak?: string;
   durumMesaji: string;
   kampus: string;
+  ustRozetGoster?: boolean;
+  ustRozetMetni?: string;
+  ustRozetRenk?: string;
+  bolumUstEtiket?: string;
+  bolumBaslik?: string;
+  altDavetGoster?: boolean;
+  altDavetMetni?: string;
+  kartlar?: NowKart[];
 }
 
 export interface SutunBecerisi {

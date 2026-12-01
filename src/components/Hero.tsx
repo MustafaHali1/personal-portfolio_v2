@@ -1,5 +1,6 @@
 ﻿import React from 'react';
 import { ProfilVerisi, SutunBecerisi, NowStatus } from '../types';
+import { cozumleUstRozetMetni } from '../data/defaultData';
 import { Terminal, Smartphone, Brain, ArrowDown, Sparkles } from 'lucide-react';
 
 interface HeroProps {
@@ -101,10 +102,22 @@ export const Hero: React.FC<HeroProps> = ({
       <div className="space-y-8">
         
         {/* Status Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-xs font-mono text-indigo-300">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>☕ {now.kahveSayisi}. Kupa Kahve • {now.kampus}</span>
-        </div>
+        {(now.ustRozetGoster ?? true) && (
+          <div
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-mono"
+            style={{
+              backgroundColor: `${vurguRengi}18`,
+              borderColor: `${vurguRengi}35`,
+              color: '#e2e8f0'
+            }}
+          >
+            <span
+              className="w-2 h-2 rounded-full animate-pulse shrink-0"
+              style={{ backgroundColor: now.ustRozetRenk || '#34d399' }}
+            ></span>
+            <span>{cozumleUstRozetMetni(now)}</span>
+          </div>
+        )}
 
         {/* Main Headline */}
         <div className="max-w-3xl space-y-4">

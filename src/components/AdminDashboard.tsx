@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { PortfolyoVerisi, Proje, TelefonUygulamasi } from '../types';
+import { PortfolyoVerisi, Proje, TelefonUygulamasi, NowKart } from '../types';
+import { cozumleNowKartlar, cozumleUstRozetMetni } from '../data/defaultData';
 import { veriYukle, veriKaydet, isSupabaseConfigured, mevcutOturumGetir, adminGirisYap, adminCikisYap } from '../lib/supabase';
 import { 
   Save, 
@@ -211,6 +212,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVe
         ...veri.profil,
         sosyalMedya: (veri.profil.sosyalMedya || []).filter((_, i) => i !== idx)
       }
+    });
+  };
+
+  const nowKartGuncelle = (idx: number, alan: keyof NowKart, deger: string) => {
+    if (!veri) return;
+    const guncelKartlar = [...cozumleNowKartlar(veri.now)];
+    guncelKartlar[idx] = { ...guncelKartlar[idx], [alan]: deger };
+    setVeri({
+      ...veri,
+      now: { ...veri.now, kartlar: guncelKartlar }
+    });
+  };
+
+  const yeniNowKartEkle = () => {
+    if (!veri) return;
+    const mevcutKartlar = cozumleNowKartlar(veri.now);
+    const yeniKart: NowKart = {
+      id: 'kart-' + Date.now(),
+      ikon: 'Sparkles',
+      renk: '#818cf8',
+      etiket: 'Yeni Durum',
+      deger: 'Şu an uğraştığım konu',
+      altAciklama: 'Kısa açıklama'
+    };
+    setVeri({
+      ...veri,
+      now: { ...veri.now, kartlar: [...mevcutKartlar, yeniKart] }
+    });
+  };
+
+  const nowKartSil = (id: string) => {
+    if (!veri) return;
+    const mevcutKartlar = cozumleNowKartlar(veri.now);
+    setVeri({
+      ...veri,
+      now: { ...veri.now, kartlar: mevcutKartlar.filter((k) => k.id !== id) }
     });
   };
 
@@ -576,69 +613,273 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVe
 
             {/* ================= TAB 2: NOW ================= */}
             {aktifSekme === 'now' && (
-              <div className="space-y-6">
+              <div className="space-y-8">
                 <div>
-                  <h2 className="text-lg font-bold text-white">Canlı Durum ("Şu Anda Masamda Ne Var?")</h2>
-                  <p className="text-xs text-slate-400 mt-0.5">Ziyaretçiye samimi ve insansı bir hava veren anlık çalışma bilgileri.</p>
+                  <h2 className="text-lg font-bold text-white">Canlı Durum & Hero Rozeti Tasarımı</h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Hero üst rozetinden "Şu Anda Masamda Ne Var?" kartlarının ikonuna, rengine ve başlıklarına kadar her şeyi tasarlayın.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div>
-                    <label className="block text-slate-400 mb-1">Odak Konusu</label>
-                    <input
-                      type="text"
-                      value={veri.now.calisilanKonu}
-                      onChange={(e) => setVeri({ ...veri, now: { ...veri.now, calisilanKonu: e.target.value } })}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
-                    />
+                {/* 1. Üst Bar & Hero Rozeti */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-white">1. Üst Menü & Hero Rozeti</h3>
+                    <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={veri.now.ustRozetGoster ?? true}
+                        onChange={(e) => setVeri({ ...veri, now: { ...veri.now, ustRozetGoster: e.target.checked } })}
+                        className="w-4 h-4 accent-indigo-500 cursor-pointer"
+                      />
+                      <span>Hero Üst Rozetini Göster</span>
+                    </label>
                   </div>
 
-                  <div>
-                    <label className="block text-slate-400 mb-1">Çalan Müzik</label>
-                    <input
-                      type="text"
-                      value={veri.now.calanMuzik}
-                      onChange={(e) => setVeri({ ...veri, now: { ...veri.now, calanMuzik: e.target.value } })}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-slate-400 mb-1">Hero Üst Rozet Metni (Emoji + Yazı)</label>
+                      <input
+                        type="text"
+                        value={veri.now.ustRozetMetni ?? cozumleUstRozetMetni(veri.now)}
+                        onChange={(e) => setVeri({ ...veri, now: { ...veri.now, ustRozetMetni: e.target.value } })}
+                        placeholder="☕ 3. Kupa Kahve • Gedik Kampüsü, Kartal"
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-slate-400 mb-1">Navbar Durum Yazısı</label>
+                      <input
+                        type="text"
+                        value={veri.now.durumMesaji}
+                        onChange={(e) => setVeri({ ...veri, now: { ...veri.now, durumMesaji: e.target.value } })}
+                        placeholder="Staj ve yenilikçi projelere açık"
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-slate-400 mb-1.5">Canlı Durum Noktası Rengi</label>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <input
+                          type="color"
+                          value={veri.now.ustRozetRenk || '#34d399'}
+                          onChange={(e) => setVeri({ ...veri, now: { ...veri.now, ustRozetRenk: e.target.value } })}
+                          className="w-9 h-9 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                        />
+                        {[
+                          { ad: 'Aktif (Yeşil)', renk: '#34d399' },
+                          { ad: 'Meşgul (Sarı)', renk: '#fbbf24' },
+                          { ad: 'Odakta (Mavi)', renk: '#38bdf8' },
+                          { ad: 'Sınavda (Kırmızı)', renk: '#f43f5e' },
+                        ].map((preset) => (
+                          <button
+                            key={preset.renk}
+                            type="button"
+                            onClick={() => setVeri({ ...veri, now: { ...veri.now, ustRozetRenk: preset.renk } })}
+                            className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200 flex items-center gap-1.5 transition"
+                          >
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.renk }} />
+                            <span>{preset.ad}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Bölüm Başlıkları & Konum */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4 text-xs">
+                  <h3 className="text-sm font-bold text-white">2. Bölüm Başlıkları & Konum</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-slate-400 mb-1">Üst Küçük Etiket</label>
+                      <input
+                        type="text"
+                        value={veri.now.bolumUstEtiket ?? 'Canlı Geliştirici Durumu'}
+                        onChange={(e) => setVeri({ ...veri, now: { ...veri.now, bolumUstEtiket: e.target.value } })}
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-slate-400 mb-1">Bölüm Ana Başlığı</label>
+                      <input
+                        type="text"
+                        value={veri.now.bolumBaslik ?? 'Şu Anda Masamda Ne Var?'}
+                        onChange={(e) => setVeri({ ...veri, now: { ...veri.now, bolumBaslik: e.target.value } })}
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-slate-400 mb-1">Sağ Üst Konum / Kampüs</label>
+                      <input
+                        type="text"
+                        value={veri.now.kampus}
+                        onChange={(e) => setVeri({ ...veri, now: { ...veri.now, kampus: e.target.value } })}
+                        placeholder="Boş bırakırsanız gizlenir"
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Masamdaki Kartlar (Dinamik Ekle / Sil / Tasarla) */}
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">3. Durum Kartları (Ekle / Sil / Düzenle)</h3>
+                      <p className="text-[11px] text-slate-400">Her kartın ikonunu, rengini, başlığını, değerini ve alt yazısını özelleştirin.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={yeniNowKartEkle}
+                      className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Yeni Kart Ekle</span>
+                    </button>
                   </div>
 
-                  <div>
-                    <label className="block text-slate-400 mb-1">Kahve Sayısı (Kupa)</label>
-                    <input
-                      type="number"
-                      value={veri.now.kahveSayisi}
-                      onChange={(e) => setVeri({ ...veri, now: { ...veri.now, kahveSayisi: Number(e.target.value) } })}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
+                  <div className="space-y-3">
+                    {cozumleNowKartlar(veri.now).map((kart, idx) => (
+                      <div key={kart.id} className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3 text-xs">
+                        <div className="flex items-center justify-between pb-2 border-b border-white/5">
+                          <span className="font-bold text-white flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: kart.renk || '#818cf8' }} />
+                            <span>{kart.etiket || 'Durum Kartı'}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => nowKartSil(kart.id)}
+                            className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition"
+                            title="Kartı Sil"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
 
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                          <div>
+                            <label className="block text-slate-400 mb-1">Kart Başlığı / Etiket</label>
+                            <input
+                              type="text"
+                              value={kart.etiket}
+                              onChange={(e) => nowKartGuncelle(idx, 'etiket', e.target.value)}
+                              className="w-full p-2 rounded-xl bg-white/5 border border-white/10 text-white"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-slate-400 mb-1">Ana Değer (Kalın Yazı)</label>
+                            <input
+                              type="text"
+                              value={kart.deger}
+                              onChange={(e) => nowKartGuncelle(idx, 'deger', e.target.value)}
+                              className="w-full p-2 rounded-xl bg-white/5 border border-white/10 text-white"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-slate-400 mb-1">Alt Açıklama (Gri Yazı)</label>
+                            <input
+                              type="text"
+                              value={kart.altAciklama}
+                              onChange={(e) => nowKartGuncelle(idx, 'altAciklama', e.target.value)}
+                              className="w-full p-2 rounded-xl bg-white/5 border border-white/10 text-white"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-slate-400 mb-1">İkon Seç (veya Emoji Yaz)</label>
+                            <div className="flex gap-2">
+                              <select
+                                value={kart.ikon}
+                                onChange={(e) => nowKartGuncelle(idx, 'ikon', e.target.value)}
+                                className="flex-1 p-2 rounded-xl bg-[#0d1222] border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                              >
+                                <option value="Compass">🧭 Pusula (Odak)</option>
+                                <option value="Music">🎵 Müzik</option>
+                                <option value="Coffee">☕ Kahve</option>
+                                <option value="BookOpen">📖 Kitap / Doküman</option>
+                                <option value="Terminal">💻 Kod / Terminal</option>
+                                <option value="Cpu">🧠 Donanım / AI</option>
+                                <option value="Zap">⚡ Enerji / Hız</option>
+                                <option value="Rocket">🚀 Proje / Lansman</option>
+                                <option value="Gamepad2">🎮 Oyun</option>
+                                <option value="Sparkles">✨ Yıldız</option>
+                                <option value="☕">☕ Emoji Kahve</option>
+                                <option value="🎧">🎧 Kulaklık</option>
+                                <option value="🚀">🚀 Roket</option>
+                                <option value="📚">📚 Kitaplar</option>
+                                <option value="💻">💻 Bilgisayar</option>
+                                <option value="🔥">🔥 Alev</option>
+                                <option value="🧠">🧠 Beyin</option>
+                              </select>
+                              <input
+                                type="text"
+                                value={kart.ikon}
+                                onChange={(e) => nowKartGuncelle(idx, 'ikon', e.target.value)}
+                                placeholder="Emoji"
+                                className="w-14 p-2 rounded-xl bg-white/5 border border-white/10 text-white text-center"
+                                title="İsterseniz buraya herhangi bir emoji yapıştırın"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="sm:col-span-2">
+                            <label className="block text-slate-400 mb-1">Kart Vurgu Rengi</label>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                type="color"
+                                value={kart.renk || '#818cf8'}
+                                onChange={(e) => nowKartGuncelle(idx, 'renk', e.target.value)}
+                                className="w-9 h-9 rounded-lg bg-transparent border border-white/10 cursor-pointer"
+                              />
+                              {['#818cf8', '#22d3ee', '#fbbf24', '#c084fc', '#34d399', '#fb7185'].map((renk) => (
+                                <button
+                                  key={renk}
+                                  type="button"
+                                  onClick={() => nowKartGuncelle(idx, 'renk', renk)}
+                                  className={`w-6 h-6 rounded-full border transition ${
+                                    kart.renk === renk ? 'border-white scale-110' : 'border-white/20 opacity-75 hover:opacity-100'
+                                  }`}
+                                  style={{ backgroundColor: renk }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 4. Alt İletişim Daveti */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-white">4. Alt İletişim Daveti Satırı</h3>
+                    <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={veri.now.altDavetGoster ?? true}
+                        onChange={(e) => setVeri({ ...veri, now: { ...veri.now, altDavetGoster: e.target.checked } })}
+                        className="w-4 h-4 accent-indigo-500 cursor-pointer"
+                      />
+                      <span>Alt Davet Satırını Göster</span>
+                    </label>
+                  </div>
                   <div>
-                    <label className="block text-slate-400 mb-1">İncelenen Dökümantasyon / Kitap</label>
+                    <label className="block text-slate-400 mb-1">Davet Cümlesi</label>
                     <input
                       type="text"
-                      value={veri.now.okunanKaynak}
-                      onChange={(e) => setVeri({ ...veri, now: { ...veri.now, okunanKaynak: e.target.value } })}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-400 mb-1">Durum Rozeti (Navbar'daki yeşil yazı)</label>
-                    <input
-                      type="text"
-                      value={veri.now.durumMesaji}
-                      onChange={(e) => setVeri({ ...veri, now: { ...veri.now, durumMesaji: e.target.value } })}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-slate-400 mb-1">Kampüs / Lokasyon Detayı</label>
-                    <input
-                      type="text"
-                      value={veri.now.kampus}
-                      onChange={(e) => setVeri({ ...veri, now: { ...veri.now, kampus: e.target.value } })}
+                      value={
+                        veri.now.altDavetMetni ??
+                        'Staj, mobil proje fikirleri veya sadece bilgisayar mühendisliği üzerine sohbet etmek için:'
+                      }
+                      onChange={(e) => setVeri({ ...veri, now: { ...veri.now, altDavetMetni: e.target.value } })}
                       className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
                     />
                   </div>
