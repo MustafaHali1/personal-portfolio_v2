@@ -19,6 +19,25 @@ export const Hero: React.FC<HeroProps> = ({
   vurguRengi = '#6366f1',
   ikincilRenk = '#06b6d4'
 }) => {
+  const ilkIsim = (profil.isim || 'Mustafa').trim().split(/\s+/)[0] || 'Mustafa';
+  const anaCumle = profil.heroBaslik1 || `Merhaba, ben ${ilkIsim}.`;
+
+  const binaryIsim = React.useMemo(() => {
+    const bytes = new TextEncoder().encode(ilkIsim);
+    return Array.from(bytes)
+      .map((b) => b.toString(2).padStart(8, '0'))
+      .join(' ');
+  }, [ilkIsim]);
+
+  const [binaryModu, setBinaryModu] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      setBinaryModu((prev) => !prev);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, []);
+
   const getSutunIkon = (ikonAdi: string) => {
     switch (ikonAdi) {
       case 'Terminal': return <Terminal className="w-5 h-5 text-cyan-400" />;
@@ -41,7 +60,35 @@ export const Hero: React.FC<HeroProps> = ({
         {/* Main Headline */}
         <div className="max-w-3xl space-y-4">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.15]">
-            {profil.heroBaslik1 || `Merhaba, ben ${profil.isim.split(' ')[0]}.`}<br />
+            <span
+              onClick={() => setBinaryModu((prev) => !prev)}
+              title={binaryModu ? anaCumle : `${ilkIsim} (8-bit Binary)`}
+              className="relative inline-block max-w-full align-bottom cursor-pointer select-none"
+            >
+              <span
+                className={`block transition-all duration-500 ease-in-out ${
+                  binaryModu
+                    ? 'opacity-0 blur-[4px] -translate-y-1 pointer-events-none'
+                    : 'opacity-100 blur-0 translate-y-0'
+                }`}
+              >
+                {anaCumle}
+              </span>
+              <span
+                aria-hidden={!binaryModu}
+                style={{ color: ikincilRenk }}
+                className={`absolute inset-0 flex items-center font-mono font-semibold text-[10px] sm:text-[11px] lg:text-[12.5px] leading-snug tracking-normal transition-all duration-500 ease-in-out ${
+                  binaryModu
+                    ? 'opacity-100 blur-0 translate-y-0'
+                    : 'opacity-0 blur-[4px] translate-y-1 pointer-events-none'
+                }`}
+              >
+                <span className="drop-shadow-[0_0_8px_rgba(6,182,212,0.4)]">
+                  {binaryIsim}
+                </span>
+              </span>
+            </span>
+            <br />
             <span
               className="text-transparent bg-clip-text"
               style={{ backgroundImage: `linear-gradient(to right, ${vurguRengi}, ${ikincilRenk}, #34d399)` }}
