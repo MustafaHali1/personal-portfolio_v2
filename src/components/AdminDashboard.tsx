@@ -476,16 +476,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVe
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-slate-400 mb-1">Avatar / Profil Fotoğrafı URL</label>
-                    <input
-                      type="text"
-                      value={veri.profil.avatarUrl}
-                      onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, avatarUrl: e.target.value } })}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
                     <label className="block text-slate-400 mb-1">Samimi Biyografi (İnsansı Anlatım)</label>
                     <textarea
                       rows={4}
