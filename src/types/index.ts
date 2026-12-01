@@ -16,6 +16,10 @@ export interface ProfilVerisi {
   eposta: string;
   lokasyon: string;
   sosyalMedya: SosyalMedya[];
+  altBilgiGoster?: boolean;
+  altBilgiSolMetin?: string;
+  altBilgiImzaGoster?: boolean;
+  altBilgiImzaMetni?: string;
 }
 
 export interface NowKart {

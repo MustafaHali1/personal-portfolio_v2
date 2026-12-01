@@ -608,6 +608,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVe
                     ))}
                   </div>
                 </div>
+
+                {/* Alt Bilgi (Footer) Ayarları */}
+                <div className="pt-4 border-t border-white/10 space-y-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-white">Alt Bilgi (Footer) Ayarları</h3>
+                    <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={veri.profil.altBilgiGoster ?? true}
+                        onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, altBilgiGoster: e.target.checked } })}
+                        className="w-4 h-4 accent-indigo-500 cursor-pointer"
+                      />
+                      <span>Alt Bilgi (Footer) Göster</span>
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-slate-400 mb-1">İsmin Yanındaki Açıklama</label>
+                      <input
+                        type="text"
+                        value={veri.profil.altBilgiSolMetin ?? `${veri.profil.universite} Bilgisayar Mühendisliği`}
+                        onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, altBilgiSolMetin: e.target.value } })}
+                        placeholder="Örn: Bilgisayar Mühendisliği & Mobil Geliştirici"
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-slate-400">Orta İmza Metni</label>
+                        <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={veri.profil.altBilgiImzaGoster ?? true}
+                            onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, altBilgiImzaGoster: e.target.checked } })}
+                            className="w-3.5 h-3.5 accent-indigo-500 cursor-pointer"
+                          />
+                          <span>Göster</span>
+                        </label>
+                      </div>
+                      <input
+                        type="text"
+                        value={veri.profil.altBilgiImzaMetni ?? 'Kod ve ❤️ ile hazırlandı.'}
+                        onChange={(e) => setVeri({ ...veri, profil: { ...veri.profil, altBilgiImzaMetni: e.target.value } })}
+                        placeholder="Örn: © 2026 Mustafa Hali"
+                        className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 

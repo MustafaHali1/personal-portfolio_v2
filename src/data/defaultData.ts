@@ -28,7 +28,11 @@ export const varsayilanPortfolyoVerisi: PortfolyoVerisi = {
         link: "https://www.instagram.com/15mustiiii17/",
         ikon: "Instagram"
       }
-    ]
+    ],
+    altBilgiGoster: true,
+    altBilgiSolMetin: "İstanbul Gedik Üniversitesi Bilgisayar Mühendisliği",
+    altBilgiImzaGoster: true,
+    altBilgiImzaMetni: "Kod ve ❤️ ile hazırlandı."
   },
   now: {
     calisilanKonu: "Android SDK & Jetpack Compose Mimarileri",
