@@ -45,6 +45,8 @@ export interface NowStatus {
   bolumBaslik?: string;
   altDavetGoster?: boolean;
   altDavetMetni?: string;
+  sarjYuzdesi?: number;
+  sarjOluyor?: boolean;
   kartlar?: NowKart[];
 }
 

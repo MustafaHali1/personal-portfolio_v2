@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PortfolyoVerisi, Proje, TelefonUygulamasi, NowKart } from '../types';
-import { cozumleNowKartlar, cozumleUstRozetMetni } from '../data/defaultData';
+import { cozumleNowKartlar, cozumleUstRozetMetni, cozumlePilDurumu } from '../data/defaultData';
 import { veriYukle, veriKaydet, isSupabaseConfigured, mevcutOturumGetir, adminGirisYap, adminCikisYap } from '../lib/supabase';
 import { 
   Save, 
@@ -711,7 +711,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVe
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="block text-slate-400 mb-1.5">Canlı Durum Noktası Rengi</label>
+                      <label className="block text-slate-400 mb-1.5">Canlı Durum Modu & Nokta Rengi (Telefon Şarjını Otomatik Ayarlar)</label>
                       <div className="flex flex-wrap items-center gap-3">
                         <input
                           type="color"
@@ -720,15 +720,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVe
                           className="w-9 h-9 rounded-lg bg-transparent border border-white/10 cursor-pointer"
                         />
                         {[
-                          { ad: 'Aktif (Yeşil)', renk: '#34d399' },
-                          { ad: 'Meşgul (Sarı)', renk: '#fbbf24' },
-                          { ad: 'Odakta (Mavi)', renk: '#38bdf8' },
-                          { ad: 'Sınavda (Kırmızı)', renk: '#f43f5e' },
+                          { ad: 'Aktif (%98)', renk: '#34d399', sarj: 98, sarjda: false },
+                          { ad: 'Odakta (⚡ %85)', renk: '#38bdf8', sarj: 85, sarjda: true },
+                          { ad: 'Meşgul (%42)', renk: '#fbbf24', sarj: 42, sarjda: false },
+                          { ad: 'Sınavda (🪫 %12 • DND)', renk: '#f43f5e', sarj: 12, sarjda: false },
                         ].map((preset) => (
                           <button
                             key={preset.renk}
                             type="button"
-                            onClick={() => setVeri({ ...veri, now: { ...veri.now, ustRozetRenk: preset.renk } })}
+                            onClick={() =>
+                              setVeri({
+                                ...veri,
+                                now: {
+                                  ...veri.now,
+                                  ustRozetRenk: preset.renk,
+                                  sarjYuzdesi: preset.sarj,
+                                  sarjOluyor: preset.sarjda,
+                                },
+                              })
+                            }
                             className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200 flex items-center gap-1.5 transition"
                           >
                             <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: preset.renk }} />
@@ -736,6 +746,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ mevcutVeri, onVe
                           </button>
                         ))}
                       </div>
+                    </div>
+
+                    {/* Manuel Enerji / Şarj Sürgüsü */}
+                    <div className="sm:col-span-2 pt-3 border-t border-white/5 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-slate-300 font-medium flex items-center gap-2">
+                          <span>🔋 Simülatör Enerji / Şarj Seviyesi:</span>
+                          <span
+                            className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-white/5 border border-white/10"
+                            style={{ color: cozumlePilDurumu(veri.now).pilRengi }}
+                          >
+                            {cozumlePilDurumu(veri.now).sarjOluyor ? '⚡ ' : ''}
+                            %{cozumlePilDurumu(veri.now).yuzde}
+                          </span>
+                        </label>
+                        <label className="flex items-center gap-2 text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={cozumlePilDurumu(veri.now).sarjOluyor}
+                            onChange={(e) =>
+                              setVeri({
+                                ...veri,
+                                now: { ...veri.now, sarjOluyor: e.target.checked },
+                              })
+                            }
+                            className="w-4 h-4 accent-indigo-500 cursor-pointer"
+                          />
+                          <span>⚡ Şarj Oluyor (Kahve / Odak Akışı)</span>
+                        </label>
+                      </div>
+                      <input
+                        type="range"
+                        min={1}
+                        max={100}
+                        value={cozumlePilDurumu(veri.now).yuzde}
+                        onChange={(e) =>
+                          setVeri({
+                            ...veri,
+                            now: { ...veri.now, sarjYuzdesi: Number(e.target.value) },
+                          })
+                        }
+                        className="w-full accent-indigo-500 cursor-pointer"
+                      />
                     </div>
                   </div>
                 </div>

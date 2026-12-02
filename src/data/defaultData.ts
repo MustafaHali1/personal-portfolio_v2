@@ -190,6 +190,62 @@ export const cozumleUstRozetMetni = (now?: NowStatus): string => {
   return `☕ ${now.kahveSayisi ?? 3}. Kupa Kahve • ${now.kampus || 'Gedik Kampüsü'}`;
 };
 
+export interface PilDurumu {
+  yuzde: number;
+  sarjOluyor: boolean;
+  baglantiEtiketi: string;
+  durumEtiketi: string;
+  renk: string;
+  pilRengi: string;
+}
+
+export const cozumlePilDurumu = (now?: NowStatus): PilDurumu => {
+  const hamRenk = (now?.ustRozetRenk || '#34d399').toLowerCase();
+
+  let varsayilanYuzde = 98;
+  let varsayilanSarj = false;
+  let baglantiEtiketi = '5G';
+  let durumEtiketi = '● Canlı Cihaz';
+
+  if (hamRenk === '#f43f5e') {
+    varsayilanYuzde = 12;
+    varsayilanSarj = false;
+    baglantiEtiketi = 'DND';
+    durumEtiketi = '● Sınav Modu';
+  } else if (hamRenk === '#fbbf24') {
+    varsayilanYuzde = 42;
+    varsayilanSarj = false;
+    baglantiEtiketi = '5G';
+    durumEtiketi = '● Meşgul';
+  } else if (hamRenk === '#38bdf8') {
+    varsayilanYuzde = 85;
+    varsayilanSarj = true;
+    baglantiEtiketi = '5G';
+    durumEtiketi = '● Odak Modu';
+  }
+
+  const yuzde =
+    typeof now?.sarjYuzdesi === 'number'
+      ? Math.max(1, Math.min(100, Math.round(now.sarjYuzdesi)))
+      : varsayilanYuzde;
+
+  const sarjOluyor =
+    typeof now?.sarjOluyor === 'boolean' ? now.sarjOluyor : varsayilanSarj;
+
+  const renk = now?.ustRozetRenk || '#34d399';
+  const pilRengi =
+    yuzde <= 20 ? '#f43f5e' : yuzde <= 45 ? '#fbbf24' : renk;
+
+  return {
+    yuzde,
+    sarjOluyor,
+    baglantiEtiketi,
+    durumEtiketi,
+    renk,
+    pilRengi,
+  };
+};
+
 export const cozumleNowKartlar = (now?: NowStatus): NowKart[] => {
   if (now && Array.isArray(now.kartlar)) {
     return now.kartlar;

@@ -100,6 +100,7 @@ function PortfolioAnaSayfa({
               <PhoneSimulator
                 uygulamalar={veri.telefonUygulamalari}
                 vurguRengi={vurguRengi}
+                now={veri.now}
               />
             </div>
           )}
